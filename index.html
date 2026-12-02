@@ -1586,16 +1586,21 @@ function renderLaporanLaba(){
 
 /* ---------- COPY LAPORAN WA (susun teks dari angka yang SAMA dengan render di atas) ---------- */
 function laporanWAText(){
-  const rows=laporanData(),a=aggregatePeriod(rows);
+  // PERSIS sumber data & rumus tabel Kas Admin (renderKasAdmin): filterData() = data terkini
+  // Admin (default "Kabeh data" atau filter aktif), BUKAN periode menu Laporan -
+  // jadi angka WA selalu identik dgn tabel Kas Admin + Total Sisa-nya.
+  const rows=filterData(),a=aggregatePeriod(rows);
   const f=n=>Math.round(Number(n||0)).toLocaleString('id-ID');
   const sisaFmt=s=>s>=0?f(s):'-'+f(-s)+' ⚠️';
-  // persis 12 baris tabel Kas Admin (renderKasAdmin): 9 pos operasional + Kulakan/Zakat/Setoran
   const lines=POS.map(p=>{const s=a.posAgg[p.key];
     return `• ${s.label}: Rp ${f(s.jatah)} / Rp ${f(s.real)} / Rp ${sisaFmt(s.sisa)}`;});
   [['Kulakan',a.jatahKulakan,a.realKulakan],['Zakat',a.jatahZakat,a.realZakat],['Setoran',a.jatahSetoran,a.realSetoran]]
     .forEach(e=>lines.push(`• ${e[0]}: Rp ${f(e[1])} / Rp ${f(e[2])} / Rp ${sisaFmt(e[1]-e[2])}`));
-  const kosong=a.count?'':'\nBelum ada transaksi di periode ini.';
-  return `*LAPORAN TOKO GALS*\n${laporanTanggalText()}${kosong}\n\nSeharusnya / Keluarnya / Sisa uang\n${lines.join('\n')}\n\n_dikirim otomatis dari aplikasi GALS. Angka sudah sesuai pembukuan._`;
+  const kosong=a.count?'':'\nBelum ada transaksi.';
+  // rumus Total Sisa PERSIS renderKasAdmin() (identik dgn angka "Total Sisa" di pojok tabel)
+  const totalSisa=((a.jatahOps+a.jatahJajan)-(a.realOps+a.realJajan))+(a.jatahKulakan-a.realKulakan)+(a.jatahZakat-a.realZakat)+(a.jatahSetoran-a.realSetoran);
+  const per=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+  return `*LAPORAN TOKO GALS*\nPer ${per} (kas terkini, sesuai tabel Kas Admin)${kosong}\n\nSeharusnya / Keluarnya / Sisa uang\n${lines.join('\n')}\n\n*Total Sisa: Rp ${f(totalSisa)}*\n\n_dikirim otomatis dari aplikasi GALS. Angka sudah sesuai pembukuan._`;
 }
 function copyLaporanWA(){
   const txt=laporanWAText();
