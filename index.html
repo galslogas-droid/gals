@@ -78,7 +78,22 @@ body { font-family: 'Inter', sans-serif; background: linear-gradient(180deg, rgb
 [data-theme="dark"] .alert-card .alert-text { color: #fbbf24; }
 .alert-card button { border: none; background: #f59e0b; color: #fff; font-size: 10px; font-weight: 800; padding: 6px 10px; border-radius: 8px; cursor: pointer; white-space: nowrap; font-family: inherit; }
 .secondary-label { font-size: 10px; font-weight: 800; color: var(--gray); text-transform: uppercase; letter-spacing: .04em; margin: 18px 2px 8px; display: flex; align-items: center; gap: 6px; }
-.tiny { font-size: 10px; line-height: 1.5; }
+.tiny { font-size: 11px; line-height: 1.5; }
+/* --- Dialog custom (pengganti prompt/confirm bawaan OS, audit 02 Des 2026):
+     bottom-sheet di mobile / kartu tengah di desktop, token warna sama dgn app. --- */
+.ui-dialog-ov{ position:fixed; inset:0; z-index:99998; background:rgba(15,23,42,.55); display:none; align-items:flex-end; justify-content:center; }
+.ui-dialog-ov.active{ display:flex; }
+.ui-dialog{ width:100%; max-width:420px; background:var(--white); border:1px solid var(--glass-border); border-radius:20px 20px 0 0; padding:18px 16px calc(14px + env(safe-area-inset-bottom)); box-shadow:var(--shadow-lg); animation:uiDialogIn .18s ease; }
+@media (min-width:640px){ .ui-dialog-ov{ align-items:center; padding:20px; } .ui-dialog{ border-radius:var(--radius-lg); } }
+@keyframes uiDialogIn{ from{ transform:translateY(24px); opacity:0; } to{ transform:none; opacity:1; } }
+.ui-dialog-title{ font-size:14px; font-weight:800; color:var(--dark); }
+.ui-dialog-msg{ font-size:12px; color:var(--gray); margin-top:6px; line-height:1.5; }
+.ui-dialog-input{ width:100%; margin-top:12px; padding:12px; font-size:15px; font-weight:600; border:1.5px solid var(--border); border-radius:10px; background:var(--bg); color:var(--dark); font-family:inherit; }
+.ui-dialog-input:focus{ outline:none; border-color:var(--primary-light); }
+.ui-dialog-actions{ display:flex; gap:10px; margin-top:16px; }
+.ui-dialog-actions button{ flex:1; padding:12px; border-radius:12px; font-size:13px; font-weight:700; cursor:pointer; border:none; font-family:inherit; }
+.ui-dialog-actions .btn-ghost{ background:var(--bg); color:var(--gray); border:1px solid var(--border); }
+.ui-dialog-actions .btn-primary{ background:var(--primary); color:#fff; }
 .muted { color: var(--gray); }
 .kas-extra-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
 .kas-extra-row:last-of-type { border-bottom: none; }
@@ -185,7 +200,7 @@ td { padding: 8px; border-bottom: 1px solid var(--border); font-size: 10px; whit
   .qty-control{ gap:3px; margin-top:6px; }
   .qty-btn{ width:24px; height:24px; font-size:13px; border-radius:8px; }
   .qty-input{ width:26px; font-size:14px; }
-  .qty-card .qty-label{ font-size:9px; }
+  .qty-card .qty-label{ font-size:10px; }
 }
 
 /* --- Accordion: bagian jarang diisi didhelikke, tinggal buka nek butuh --- */
@@ -567,7 +582,7 @@ td { padding: 8px; border-bottom: 1px solid var(--border); font-size: 10px; whit
         <div class="input-group"><label>Biaya Admin (flat/hari)</label><input type="number" id="tarif_jatah_biayaAdminFlat" min="0"></div>
       </div>
       <button class="btn btn-primary" style="margin-top:10px;" onclick="simpanTarif()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Simpen Tarif</button>
-      <div style="font-size:10px;color:var(--gray);margin-top:6px;">Owahan mung mengaruhi transaksi ANYAR sabanjuré — data transaksi sing wis kasimpen ora melu diowahi.</div>
+      <div style="font-size:11px;color:var(--gray);margin-top:6px;">Owahan mung mengaruhi transaksi ANYAR sabanjuré — data transaksi sing wis kasimpen ora melu diowahi.</div>
     </div>
   </div>
 
@@ -616,6 +631,19 @@ td { padding: 8px; border-bottom: 1px solid var(--border); font-size: 10px; whit
     <button class="popup-close-btn" onclick="closePopup()">×</button>
     <div class="popup-header"><h1 class="popup-title" id="popupTitle">Detail</h1><p class="popup-subtitle" id="popupSubtitle">Informasi</p><div class="popup-icon" id="popupIcon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="14" rx="2.5"/><path d="M2.5 10.5h19"/><circle cx="17" cy="15" r="1.3" fill="currentColor" stroke="none"/></svg></div></div>
     <div class="popup-body" id="popupContent"></div>
+  </div>
+</div>
+
+<!-- Dialog custom (confirm/prompt modern, audit 02 Des 2026) -->
+<div class="ui-dialog-ov" id="uiDialog">
+  <div class="ui-dialog" role="dialog" aria-modal="true">
+    <div class="ui-dialog-title" id="uiDialogTitle">Konfirmasi</div>
+    <p class="ui-dialog-msg" id="uiDialogMsg"></p>
+    <input type="text" id="uiDialogInput" class="ui-dialog-input" style="display:none;">
+    <div class="ui-dialog-actions">
+      <button type="button" class="btn-ghost" id="uiDialogNo">Batal</button>
+      <button type="button" class="btn-primary" id="uiDialogYes">Ya</button>
+    </div>
   </div>
 </div>
 
@@ -895,7 +923,7 @@ function readProdukTerjual(){
 }
 async function syncProduk(){
   try{
-    const r=await(await fetch(API_URL+'?action=getProduk&token='+TOKEN)).json();
+    const fd=new FormData();fd.append('token',TOKEN);fd.append('action','getProduk');const r=await(await fetch(API_URL,{method:'POST',body:fd})).json();
     PRODUK=Array.isArray(r)?r:[];
   }catch(e){PRODUK=[];}
   buildProdukRows(null);
@@ -935,7 +963,7 @@ function editFromRekap(id){const r=allData.find(d=>d[COL.id]==id);if(!r)return;f
 
 function hapusDataForm(){if(editId)hapusData(editId);}
 async function hapusData(id){
-  if(!confirm('Yakin ingin menghapus data ini?'))return;
+  if(!(await confirmUI('Yakin ingin menghapus data ini?')))return;
   const d=new FormData();d.append('token',TOKEN);d.append('action','hapus');d.append('id',id);
   try{const r=await(await fetch(API_URL,{method:'POST',body:d})).json();toast(r.message||'✅ Kabusak');resetForm();await loadAllData();}catch(e){toast('❌ Gagal busak');}
 }
@@ -991,10 +1019,10 @@ async function simpanData(){
 }
 async function loadAllData(){
   try{
-    const r=await(await fetch(API_URL+'?action=getData&token='+TOKEN)).json();
+    const fd=new FormData();fd.append('token',TOKEN);fd.append('action','getData');const r=await(await fetch(API_URL,{method:'POST',body:fd})).json();
     if(r&&r.needLogin){needLogin();return;}
     allData=Array.isArray(r)?r:[];
-    const s=await(await fetch(API_URL+'?action=getStok&token='+TOKEN)).json();
+    const fd2=new FormData();fd2.append('token',TOKEN);fd2.append('action','getStok');const s=await(await fetch(API_URL,{method:'POST',body:fd2})).json();
     stokSummary=s&&!s.error?s:{};
   }catch(e){allData=[];stokSummary={};}
   document.getElementById('heroGreeting').textContent=`${allData.length} transaksi tercatat`;
@@ -1183,8 +1211,8 @@ function showCardDetail(key){
   const row=(l,v)=>`<tr><td style="padding:6px 0;font-size:11px;">${l}</td><td style="padding:6px 0;text-align:right;font-weight:800;font-size:11px;">${rupiah(v)}</td></tr>`;
   let html='';
   if(key==='omzet'){html=`<table style="width:100%;">${row('Omzet Gas',a.omzetGas)}${row('Omzet Galon',a.omzetGalon)}${row('Total Omzet',a.omzet)}</table>`;openPopup('Detail Omzet',`${filtered.length} transaksi`,'wallet',html);}
-  else if(key==='ops'){html='<table style="width:100%;">'+POS.filter(p=>p.key!=='realJajan').map(p=>row(p.label+' (jatah/real)',a.posAgg[p.key].jatah)+`<tr><td style="font-size:9px;color:var(--gray);padding-bottom:6px;">Real: ${rupiah(a.posAgg[p.key].real)} · Sisa: ${rupiah(a.posAgg[p.key].sisa)}</td></tr>`).join('')+`</table>`;openPopup('Detail Operasional',`Total jatah ${rupiah(a.jatahOps)}`,'wrench',html);}
-  else if(key==='laba'){html=`<table style="width:100%;">${row('Total Omzet',a.omzet)}${row('- Kulakan (real)',a.realKulakan)}${row('- Operasional (real)',a.realOps+a.realJajan)}${row('- Pengeluaran Lain',sum(filtered,COL.pengeluaranLain))}${row('- Shodaqoh',a.shodaqoh)}${row('= Laba Bersih',a.labaBersih)}</table><p style="font-size:9px;color:var(--gray);margin-top:8px;">Zakat & Setoran adalah alokasi keuntungan, bukan pengurang laba.</p>`;openPopup('Detail Laba Bersih',a.labaBersih>=0?'Untung':'Rugi','trendup',html);}
+  else if(key==='ops'){html='<table style="width:100%;">'+POS.filter(p=>p.key!=='realJajan').map(p=>row(p.label+' (jatah/real)',a.posAgg[p.key].jatah)+`<tr><td style="font-size:11px;color:var(--gray);padding-bottom:6px;">Real: ${rupiah(a.posAgg[p.key].real)} · Sisa: ${rupiah(a.posAgg[p.key].sisa)}</td></tr>`).join('')+`</table>`;openPopup('Detail Operasional',`Total jatah ${rupiah(a.jatahOps)}`,'wrench',html);}
+  else if(key==='laba'){html=`<table style="width:100%;">${row('Total Omzet',a.omzet)}${row('- Kulakan (real)',a.realKulakan)}${row('- Operasional (real)',a.realOps+a.realJajan)}${row('- Pengeluaran Lain',sum(filtered,COL.pengeluaranLain))}${row('- Shodaqoh',a.shodaqoh)}${row('= Laba Bersih',a.labaBersih)}</table><p style="font-size:11px;color:var(--gray);margin-top:8px;">Zakat & Setoran adalah alokasi keuntungan, bukan pengurang laba.</p>`;openPopup('Detail Laba Bersih',a.labaBersih>=0?'Untung':'Rugi','trendup',html);}
   else{const map={kulakan:['Kulakan',a.jatahKulakan,a.realKulakan],jajan:['Jajan',a.jatahJajan,a.realJajan],zakat:['Zakat',a.jatahZakat,a.realZakat],setoran:['Setoran',a.jatahSetoran,a.realSetoran],shodaqoh:['Shodaqoh',a.shodaqoh,a.shodaqoh]};const[label,j,r]=map[key]||['-',0,0];html=`<table style="width:100%;">${row('Jatah',j)}${row('Realisasi',r)}${row('Sisa',j-r)}</table>`;openPopup('Detail '+label,`${filtered.length} transaksi`,'list',html);}
 }
 
@@ -1213,9 +1241,9 @@ function renderTable(){
   tb.innerHTML=html;
 }
 async function exportPDF(){
-  const bulan=prompt('Bulan (YYYY-MM)?',new Date().toISOString().slice(0,7));
+  const bulan=await promptUI('Bulan (YYYY-MM)?',formatDateLocal(new Date()).slice(0,7));
   if(!bulan)return;
-  try{const r=await fetch(API_URL+'?action=exportPDF&token='+TOKEN+'&bulan='+encodeURIComponent(bulan));const text=await r.text();const win=window.open('','_blank');win.document.write('<pre>'+esc(text)+'</pre>');toast('✅ Laporan mbukak ing tab anyar');}catch(e){toast('❌ Gagal ekspor');}
+  try{const fd=new FormData();fd.append('token',TOKEN);fd.append('action','exportPDF');fd.append('bulan',bulan);const r=await fetch(API_URL,{method:'POST',body:fd});const text=await r.text();const win=window.open('','_blank');win.document.write('<pre>'+esc(text)+'</pre>');toast('✅ Laporan mbukak ing tab anyar');}catch(e){toast('❌ Gagal ekspor');}
 }
 
 /* ===================== SETORAN ===================== */
@@ -1262,7 +1290,7 @@ function renderKasAdmin(){
    melu katon" kanggo preview simpen, rega ing form, lan Jatah Operasional ing Kas Admin/Dashboard) */
 async function syncTarif(){
   try{
-    const r=await(await fetch(API_URL+'?action=getHarga&token='+TOKEN)).json();
+    const fd=new FormData();fd.append('token',TOKEN);fd.append('action','getHarga');const r=await(await fetch(API_URL,{method:'POST',body:fd})).json();
     if(!r||r.error)return null;
     Object.assign(HARGA,r.harga||{});
     Object.assign(KULAK,r.kulak||{});
@@ -1309,8 +1337,8 @@ function tambahBarisProduk(){
   produkDraft.push({id:'prod_'+Date.now()+Math.floor(Math.random()*1000), nama:'', isiPerDus:1, hargaJualPcs:0, hargaBeliPcs:0});
   drawProdukKelola();
 }
-function busakBarisProduk(i){
-  if(!confirm('Busak produk iki? (riwayat stok/penjualan lawas produk iki tetep kesimpen)'))return;
+async function busakBarisProduk(i){
+  if(!(await confirmUI('Busak produk iki? (riwayat stok/penjualan lawas produk iki tetep kesimpen)')))return;
   produkDraft.splice(i,1);
   drawProdukKelola();
 }
@@ -1344,7 +1372,7 @@ function renderStokPage(){
   grid.innerHTML=defs.map(([sku,iconName,label])=>{
     const s=stokSummary[sku]||{stok:0,rataRataPerHari:0,prediksiHabisHari:null,status:{label:'-',color:'var(--gray)'}};
     const prediksiTxt=s.prediksiHabisHari===null?'-':(s.prediksiHabisHari<1?'< 1 hari':s.prediksiHabisHari.toFixed(1)+' hari');
-    return `<div class="stok-card2"><h4>${icon(iconName,14)} ${label}</h4><div class="big" style="color:${s.status.color};">${s.stok}</div><div style="font-size:9px;color:var(--gray);margin:6px 0;">tabung tersisa</div><div style="font-size:10px;">Rata2 terjual: <b>${s.rataRataPerHari}/hari</b></div><div style="font-size:10px;margin-top:2px;">Prediksi habis: <b>${prediksiTxt}</b></div><div style="margin-top:8px;font-size:10px;font-weight:800;color:${s.status.color};">${s.status.label}</div></div>`;
+    return `<div class="stok-card2"><h4>${icon(iconName,14)} ${label}</h4><div class="big" style="color:${s.status.color};">${s.stok}</div><div style="font-size:11px;color:var(--gray);margin:6px 0;">tabung tersisa</div><div style="font-size:12px;">Rata2 terjual: <b>${s.rataRataPerHari}/hari</b></div><div style="font-size:12px;margin-top:2px;">Prediksi habis: <b>${prediksiTxt}</b></div><div style="margin-top:8px;font-size:12px;font-weight:800;color:${s.status.color};">${s.status.label}</div></div>`;
   }).join('');
 
   const produkCard=document.getElementById('stokProdukCard');
@@ -1362,7 +1390,7 @@ function renderStokPage(){
       const s=stokSummary[prod.id]||{stok:0,rataRataPerHari:0,prediksiHabisHari:null,status:{label:'-',color:'var(--gray)'}};
       const prediksiTxt=s.prediksiHabisHari===null?'-':(s.prediksiHabisHari<1?'< 1 hari':s.prediksiHabisHari.toFixed(1)+' hari');
       const dus=prod.isiPerDus>1?` (${(s.stok/prod.isiPerDus).toFixed(1)} dus)`:'';
-      return `<div class="stok-card2"><h4>${esc(prod.nama)}</h4><div class="big" style="color:${s.status.color};">${s.stok}</div><div style="font-size:9px;color:var(--gray);margin:6px 0;">pcs tersisa${dus}</div><div style="font-size:10px;">Rata2 terjual: <b>${s.rataRataPerHari}/hari</b></div><div style="font-size:10px;margin-top:2px;">Prediksi habis: <b>${prediksiTxt}</b></div><div style="margin-top:8px;font-size:10px;font-weight:800;color:${s.status.color};">${s.status.label}</div></div>`;
+      return `<div class="stok-card2"><h4>${esc(prod.nama)}</h4><div class="big" style="color:${s.status.color};">${s.stok}</div><div style="font-size:11px;color:var(--gray);margin:6px 0;">pcs tersisa${dus}</div><div style="font-size:12px;">Rata2 terjual: <b>${s.rataRataPerHari}/hari</b></div><div style="font-size:12px;margin-top:2px;">Prediksi habis: <b>${prediksiTxt}</b></div><div style="margin-top:8px;font-size:12px;font-weight:800;color:${s.status.color};">${s.status.label}</div></div>`;
     }).join('');
   }
 }
@@ -1387,7 +1415,7 @@ async function inputStokProduk(){
 let stokHistory=[];
 async function loadStokHistory(){
   try{
-    const r=await(await fetch(API_URL+'?action=getStokHistory&token='+TOKEN)).json();
+    const fd=new FormData();fd.append('token',TOKEN);fd.append('action','getStokHistory');const r=await(await fetch(API_URL,{method:'POST',body:fd})).json();
     stokHistory=Array.isArray(r)?r:[];
   }catch(e){stokHistory=[];}
   renderStokHistory();
@@ -1404,13 +1432,13 @@ function renderStokHistory(){
   }).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--gray);">Durung ana data</td></tr>';
 }
 async function editStokMasukUI(id,qtyLama){
-  const qtyBaru=prompt('Jumlah sing bener (sakdurunge: '+qtyLama+'):',qtyLama);
+  const qtyBaru=await promptUI('Jumlah sing bener (sakdurunge: '+qtyLama+'):',qtyLama);
   if(qtyBaru===null||qtyBaru===''||isNaN(qtyBaru))return;
   const d=new FormData();d.append('token',TOKEN);d.append('action','editStokMasuk');d.append('id',id);d.append('qty',qtyBaru);
   try{const r=await(await fetch(API_URL,{method:'POST',body:d})).json();toast(r.message||'OK');if(r.success!==false){await loadStokHistory();await loadAllData();}}catch(e){toast('❌ Gagal koreksi stok');}
 }
 async function hapusStokMasukUI(id){
-  if(!confirm('Busak catetan stok masuk iki?'))return;
+  if(!(await confirmUI('Busak catetan stok masuk iki?')))return;
   const d=new FormData();d.append('token',TOKEN);d.append('action','hapusStokMasuk');d.append('id',id);
   try{const r=await(await fetch(API_URL,{method:'POST',body:d})).json();toast(r.message||'OK');if(r.success!==false){await loadStokHistory();await loadAllData();}}catch(e){toast('❌ Gagal mbusak stok');}
 }
@@ -1422,7 +1450,7 @@ let cadanganData={saldo:0,riwayat:[]};
 async function loadCadangan(){
   if(USER_ROLE!=='admin')return;
   try{
-    const r=await(await fetch(API_URL+'?action=getCadangan&token='+TOKEN)).json();
+    const fd=new FormData();fd.append('token',TOKEN);fd.append('action','getCadangan');const r=await(await fetch(API_URL,{method:'POST',body:fd})).json();
     cadanganData=r&&r.riwayat?r:{saldo:0,riwayat:[]};
   }catch(e){cadanganData={saldo:0,riwayat:[]};}
   renderCadangan();
@@ -1451,7 +1479,7 @@ async function simpanCadangan(){
   }catch(e){toast('❌ Gagal simpen dana cadangan');}
 }
 async function hapusCadanganUI(id){
-  if(!confirm('Busak catetan dana cadangan iki?'))return;
+  if(!(await confirmUI('Busak catetan dana cadangan iki?')))return;
   const d=new FormData();d.append('token',TOKEN);d.append('action','hapusCadangan');d.append('id',id);
   try{const r=await(await fetch(API_URL,{method:'POST',body:d})).json();toast(r.message||'OK');if(r.success!==false)await loadCadangan();}catch(e){toast('❌ Gagal mbusak dana cadangan');}
 }
@@ -1516,7 +1544,7 @@ async function renderAnalisis(){
     {icon:'heart',bg:'#db2777',label:'Stok Gas Pink',val:pinkInfo.status.label,sub:(pinkInfo.stok||0)+' tabung kari'},
     {icon:'droplet',bg:'#14b8a6',label:'Total Galon Didol',val:(sum(data,COL.galon3k)+sum(data,COL.galon4k)+sum(data,COL.galon5k))+' galon',sub:'periode sing dipilih'},
     {icon:'moon',bg:'#eab308',label:'Zakat Kekumpul',val:rupiah(a.jatahZakat),sub:'2.5% saka (omzet-kulakan)'}
-  ].map(c=>`<div class="insight-card-v2"><div class="insight-head-v2"><div class="insight-icon-v2" style="background:${c.bg}22;color:${c.bg};">${icon(c.icon,18)}</div><div style="font-size:10px;color:#94a3b8;font-weight:700;">${c.label}</div></div><div class="insight-big-v2">${c.val}</div><div class="insight-sub-v2">${c.sub}</div></div>`).join('');
+  ].map(c=>`<div class="insight-card-v2"><div class="insight-head-v2"><div class="insight-icon-v2" style="background:${c.bg}22;color:${c.bg};">${icon(c.icon,18)}</div><div style="font-size:11px;color:#94a3b8;font-weight:700;">${c.label}</div></div><div class="insight-big-v2">${c.val}</div><div class="insight-sub-v2">${c.sub}</div></div>`).join('');
 
   const anomali=data.filter(r=>Number(r[COL.labaBersih]||0)<0);
   document.getElementById('anomalyAlert').innerHTML=anomali.length?`<div class="anomaly-alert">⚠️ Ana ${anomali.length} dina rugi ing periode iki — deleng Rekap Transaksi kanggo detail.</div>`:'';
@@ -1546,6 +1574,41 @@ function toggleDarkMode(){
   document.getElementById('darkBtn').innerHTML=icon(now==='dark'?'sun':'moon',16);
 }
 (function initTheme(){const t=localStorage.getItem('gals_theme');if(t){document.documentElement.setAttribute('data-theme',t);}window.addEventListener('DOMContentLoaded',()=>{document.getElementById('darkBtn').innerHTML=icon(document.documentElement.getAttribute('data-theme')==='dark'?'sun':'moon',16);});})();
+
+/* ===================== DIALOG CUSTOM (pengganti prompt/confirm bawaan OS) =====================
+   confirmUI(msg)     -> Promise<true|false>  (Batal / Ya)
+   promptUI(msg,def)  -> Promise<string|null> (input default = def; Batal -> null)
+   Alur logika caller TIDAK berubah -- cukup `async` + `await` di titik pemakai. */
+function confirmUI(msg){ return dialogUI(msg,false); }
+function promptUI(msg,def){ return dialogUI(msg,true,def); }
+function dialogUI(msg,isPrompt,def){
+  return new Promise(resolve=>{
+    const ov=document.getElementById('uiDialog'),
+          inp=document.getElementById('uiDialogInput'),
+          no=document.getElementById('uiDialogNo'),
+          yes=document.getElementById('uiDialogYes');
+    document.getElementById('uiDialogTitle').textContent=isPrompt?'Input':'Konfirmasi';
+    document.getElementById('uiDialogMsg').textContent=msg;
+    inp.style.display=isPrompt?'block':'none';
+    if(isPrompt){ inp.value=(def===undefined||def===null)?'':String(def); }
+    no.textContent='Batal'; yes.textContent=isPrompt?'Oke':'Ya';
+    let done=false;
+    const esc=e=>{ if(e.key==='Escape')end(false); };
+    const end=ok=>{
+      if(done)return; done=true;
+      ov.classList.remove('active');
+      document.removeEventListener('keydown',esc);
+      resolve(ok?(isPrompt?inp.value:true):null);
+    };
+    no.onclick=()=>end(false);
+    yes.onclick=()=>end(true);
+    ov.onclick=e=>{ if(e.target===ov)end(false); };
+    inp.onkeydown=e=>{ if(e.key==='Enter')end(true); };
+    document.addEventListener('keydown',esc);
+    ov.classList.add('active');
+    if(isPrompt){ inp.focus(); inp.select(); }
+  });
+}
 
 /* ===================== LOGIN / SESSION ===================== */
 async function startApp(){
@@ -1588,8 +1651,8 @@ function needLogin(){
   document.getElementById('logoutBtn').style.display='none';
   document.getElementById('loginErr').textContent='Sesi wis entek, mangga login malih';
 }
-function doLogout(){
-  if(!confirm('Metu saking aplikasi?'))return;
+async function doLogout(){
+  if(!(await confirmUI('Metu saking aplikasi?')))return;
   needLogin();
   document.getElementById('loginErr').textContent='';
 }
