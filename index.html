@@ -1587,13 +1587,19 @@ function renderLaporanLaba(){
 /* ---------- COPY LAPORAN WA (susun teks dari angka yang SAMA dengan render di atas) ---------- */
 function laporanWAText(){
   const rows=laporanData(),a=aggregatePeriod(rows);
-  const margin=a.omzet>0?(a.labaBersih/a.omzet*100):0;
   const f=n=>Math.round(Number(n||0)).toLocaleString('id-ID');
-  const gas=rows.reduce((s,r)=>s+(Number(r[COL.gas22]||0)+Number(r[COL.gas23]||0)+Number(r[COL.gasPink]||0)),0);
-  const gal=rows.reduce((s,r)=>s+(Number(r[COL.galon3k]||0)+Number(r[COL.galon4k]||0)+Number(r[COL.galon5k]||0)),0);
-  const posLines=POS.map(p=>{const j=a.posAgg[p.key].jatah,r2=a.posAgg[p.key].real,s=j-r2;
-    return `• ${p.label}: ${f(j)} / ${f(r2)} / ${s>=0?'+':'−'}${f(Math.abs(s))}${s<0?'  ⚠️':''}`;}).join('\n');
-  return `*GALS — LAPORAN ${laporanPeriodLabel().toUpperCase()}*\n${laporanTanggalText()}\n\n*📊 RINGKASAN*\n💰 Omzet: Rp ${f(a.omzet)}\n   Gas: ${gas} tabung • Galon: ${gal}\n⚖️ *Laba Bersih: Rp ${f(a.labaBersih)}* (${margin.toFixed(0)}% dari omzet)\n\n*💸 MODAL & OPERASIONAL*\n🛒 Kulakan (real): Rp ${f(a.realKulakan)} — Jatah: Rp ${f(a.jatahKulakan)}\n⚙️ Operasional (real): Rp ${f(a.realOps+a.realJajan)} — Jatah: Rp ${f(a.jatahOps+a.jatahJajan)}\n\n*📋 RINCIAN OPS (Jatah / Real / Sisa)*\n${posLines}\n\n*🕌 ALOKASI KEUNTUNGAN*\n• Setoran: Rp ${f(a.jatahSetoran)}\n• Zakat (2,5%): Rp ${f(a.jatahZakat)}\n• Shodaqoh: Rp ${f(a.shodaqoh)}\n\n*📌 LIYAN*\n➕ Pemasukan Lain: Rp ${f(a.pemasukanLain)}${a.modalPemasukanLain?` (modal Rp ${f(a.modalPemasukanLain)})`:''}\n➖ Pengeluaran Lain: Rp ${f(a.pengeluaranLain)}\n\n_dikirim dari GALS — angka sesuai pembukuan, bukan ketik manual_`;
+  const jualan=a.omzet-a.pemasukanLain; // omzet jualan murni; pemasukan lain dipisah biar tidak dobel hitung
+  const opsReal=a.realOps+a.realJajan;
+  const keluarTotal=a.realKulakan+opsReal+a.pengeluaranLain+a.shodaqoh; // harus = omzet - labaBersih, biar Ibu mudah mengecek
+  const over=[];POS.forEach(p=>{const s=a.posAgg[p.key];if(s.sisa<0)over.push([p.label,s.jatah,s.real,-s.sisa]);});
+  if(a.realKulakan>a.jatahKulakan)over.push(['Beli gas/galon',a.jatahKulakan,a.realKulakan,a.realKulakan-a.jatahKulakan]);
+  const catatan=[];
+  if(!a.count)catatan.push('Belum ada transaksi di periode ini.');
+  over.forEach(o=>catatan.push(`⚠️ ${o[0]}: keluar Rp ${f(o[2])} dari rencana Rp ${f(o[1])} (minus Rp ${f(o[3])})`));
+  if(a.count&&!over.length)catatan.push('✓ Semua pengeluaran masih dalam rencana, tidak ada yang minus.');
+  const rincian=POS.map(p=>{const s=a.posAgg[p.key];
+    return `- ${p.label}: ${f(s.jatah)} / ${f(s.real)}${s.sisa<0?` (⚠️ minus ${f(-s.sisa)})`:''}`;}).join('\n');
+  return `*LAPORAN TOKO GALS*\n${laporanTanggalText()}\n\n*1. UANG MASUK*\n- Omzet jualan: Rp ${f(jualan)}\n- Pemasukan Lain: Rp ${f(a.pemasukanLain)}\n- Total Uang Masuk: Rp ${f(a.omzet)}\n\n*2. UANG KELUAR*\n- Beli Gas/Galon (Kulakan): Rp ${f(a.realKulakan)}\n- Biaya Operasional: Rp ${f(opsReal)} (rincian di bawah)\n- Pengeluaran Lain: Rp ${f(a.pengeluaranLain)}\n- Shodaqoh: Rp ${f(a.shodaqoh)}\n- Total Uang Keluar: Rp ${f(keluarTotal)}\n\n*3. SISA UANG (Laba)*\n- Laba Bersih: Rp ${f(a.labaBersih)}\n- Disisihkan untuk Setoran Ibu: Rp ${f(a.jatahSetoran)}\n- Zakat: Rp ${f(a.jatahZakat)}\n\n*4. CATATAN PENTING*\n${catatan.join('\n')}\n\n*RINCIAN OPERASIONAL (Seharusnya / Keluarnya)*\n${rincian}\n\n_dikirim otomatis dari aplikasi GALS. Angka sudah sesuai pembukuan._`;
 }
 function copyLaporanWA(){
   const txt=laporanWAText();
