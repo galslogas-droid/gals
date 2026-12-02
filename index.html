@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>✨ GALS NextGen v6.4 • Beranda</title>
+<title>✨ GALS NextGen v6.5 • Beranda</title>
 <meta name="theme-color" content="#0f766e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -270,6 +270,11 @@ td { padding: 8px; border-bottom: 1px solid var(--border); font-size: 10px; whit
 .kb-age-b { background: #ffedd5; color: #c2410c; }
 .kb-age-c { background: #fee2e2; color: #b91c1c; }
 .kb-age-d { background: #dcfce7; color: #15803d; }
+/* FASB 2 -- Autocomplete Nama Pelanggan (saran dari riwayat Piutang) */
+#kasbonSaran { background: #fff; border: 1.5px solid rgba(219,39,119,.35); border-radius: 10px; overflow: auto; max-height: 170px; }
+.kb-saran-item { padding: 9px 12px; font-size: 12px; font-weight: 600; cursor: pointer; border-bottom: 1px solid rgba(0,0,0,.05); }
+.kb-saran-item:last-child { border-bottom: none; }
+.kb-saran-item:active { background: rgba(219,39,119,.08); }
 .toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: var(--dark); color: var(--bg); padding: 12px 18px; border-radius: 16px; display: none; z-index: 9999; font-size: 10px; font-weight: 600; max-width: 90vw; text-align: center; }
 .info-edit { display: none; background: #fef3c7; color: #92400e; padding: 6px 10px; border-radius: 8px; font-size: 9px; font-weight: 700; margin-bottom: 8px; }
 .popup-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 10000; opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
@@ -390,7 +395,7 @@ td { padding: 8px; border-bottom: 1px solid var(--border); font-size: 10px; whit
       <img src="icon-192.png" alt="" style="width:38px;height:38px;border-radius:11px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.25);">
       <div><h1>GALS NextGen</h1><p class="hero-greeting" id="heroGreeting">Selamat datang! Memuat data...</p></div>
     </div>
-    <span class="version-badge">v6.4</span>
+    <span class="version-badge">v6.5</span>
   </div>
 </header>
 <div class="container">
@@ -644,12 +649,13 @@ td { padding: 8px; border-bottom: 1px solid var(--border); font-size: 10px; whit
     <div id="kasbonForm" style="display:none;">
       <div class="chart-card" style="margin-bottom:12px;">
         <div class="form-grid">
-          <div class="input-group"><label>Nama Pelanggan</label><input type="text" id="kasbonPelanggan" placeholder="Nama pelanggan" maxlength="40"></div>
+          <div class="input-group"><label>Nama Pelanggan</label><input type="text" id="kasbonPelanggan" placeholder="Nama pelanggan (saran otomatis)" maxlength="40" autocomplete="off" oninput="renderKasbonSaran()" onblur="kasbonSaranBlur()"></div>
           <div class="input-group"><label>HP (pilihan)</label><input type="tel" id="kasbonHp" placeholder="08xx..." maxlength="20"></div>
           <div class="input-group"><label>Tanggal Hutang</label><input type="date" id="kasbonTanggal"></div>
           <div class="input-group"><label>Jumlah (Rp)</label><input type="text" id="kasbonJumlah" class="input-rupiah" placeholder="Rp 0" inputmode="numeric"></div>
           <div class="input-group" style="grid-column:1/-1;"><label>Keterangan</label><input type="text" id="kasbonKet" placeholder="mis. 1 gas 22K + 1 galon 5L" maxlength="80"></div>
         </div>
+        <div id="kasbonSaran" style="display:none;margin-bottom:8px;"></div>
         <button class="btn btn-primary" style="margin-top:10px;" onclick="simpanKasbon()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Simpen Kasbon</button>
       </div>
     </div>
@@ -1383,6 +1389,7 @@ function toggleKasbonForm(){
   const f=document.getElementById('kasbonForm');if(!f)return;
   const show=f.style.display==='none';
   f.style.display=show?'block':'none';
+  kasbonSaranBlur();
   const btn=document.getElementById('btnKasbonForm');
   if(show){
     document.getElementById('kasbonTanggal').value=getToday();
@@ -1448,6 +1455,45 @@ async function hapusKasbon(id){
     toast(r.message||'✅ Kabusak');
     if(r.success!==false)loadPiutangList();
   }catch(e){toast('❌ Gagal nyambung server');}
+}
+
+/* ===================== FASB 2 -- Autocomplete Nama Pelanggan (sumber: riwayat
+   sheet Piutang via piutangList, termasuk baris yang sudah Lunas). HANYA mengisi
+   form Kasbon (nama + HP) -- TIDAK ada write ke sheet, Pintu Tunggal tak tersentuh.
+   Saran muncul setelah 2 huruf; tap saran = nama (+ HP bila kolomnya kosong) terisi. */
+function kasbonSaranKandidat(){
+  const map=new Map();
+  piutangList.forEach(d=>{
+    const nama=((d&&d.pelanggan)||'').trim();if(!nama)return;
+    const hp=((d&&d.hp)||'').trim(),k=nama.toLowerCase();
+    const prev=map.get(k);
+    if(prev){if(!prev.hp&&hp)prev.hp=hp;}
+    else map.set(k,{nama,hp});
+  });
+  return Array.from(map.values());
+}
+function renderKasbonSaran(){
+  const box=document.getElementById('kasbonSaran'),inp=document.getElementById('kasbonPelanggan');
+  if(!box||!inp)return;
+  const q=inp.value.trim().toLowerCase();
+  if(q.length<2){box.style.display='none';box.innerHTML='';delete box._hits;return;}
+  const hits=kasbonSaranKandidat().filter(n=>n.nama.toLowerCase().indexOf(q)>-1).slice(0,8);
+  if(!hits.length){box.style.display='none';box.innerHTML='';delete box._hits;return;}
+  box._hits=hits;
+  box.innerHTML=hits.map((n,i)=>'<div class="kb-saran-item" onmousedown="pilihSaranKasbon('+i+')">'+esc(n.nama)+(n.hp?' <span class="muted">('+esc(n.hp)+')</span>':'')+'</div>').join('');
+  box.style.display='block';
+}
+function pilihSaranKasbon(i){
+  const box=document.getElementById('kasbonSaran'),inp=document.getElementById('kasbonPelanggan');
+  const n=box&&box._hits?box._hits[i]:null;if(!n||!inp)return;
+  inp.value=n.nama;
+  if(n.hp){const h=document.getElementById('kasbonHp');if(h&&!h.value.trim())h.value=n.hp;}
+  box.style.display='none';box.innerHTML='';delete box._hits;
+  inp.focus();
+}
+function kasbonSaranBlur(){
+  const box=document.getElementById('kasbonSaran');
+  if(box){box.style.display='none';box.innerHTML='';delete box._hits;}
 }
 
 /* ===================== TARIF (disinkron saka backend saben app mbukak, kanggo SEMUA role —
