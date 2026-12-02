@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>✨ GALS NextGen v6.5 • Beranda</title>
+<title>✨ GALS NextGen v6.6 • Beranda</title>
 <meta name="theme-color" content="#0f766e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -395,7 +395,7 @@ td { padding: 8px; border-bottom: 1px solid var(--border); font-size: 10px; whit
       <img src="icon-192.png" alt="" style="width:38px;height:38px;border-radius:11px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.25);">
       <div><h1>GALS NextGen</h1><p class="hero-greeting" id="heroGreeting">Selamat datang! Memuat data...</p></div>
     </div>
-    <span class="version-badge">v6.5</span>
+    <span class="version-badge">v6.6</span>
   </div>
 </header>
 <div class="container">
@@ -544,6 +544,23 @@ td { padding: 8px; border-bottom: 1px solid var(--border); font-size: 10px; whit
     </div>
   </div>
 
+  <div id="laporanPage" style="display:none;">
+    <div class="section-title"><div class="sicon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Z"/><polyline points="15 2 15 7 20 7"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></div><div><h2>Laporan Laba/Rugi</h2><p>Ringkasan usaha dalam 1 layar — hanya Admin.</p></div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;" id="laporanFilters">
+      <button class="filter-btn" onclick="setLaporanPeriode('hari',this)">Hari Ini</button>
+      <button class="filter-btn" onclick="setLaporanPeriode('minggu',this)">Minggu Ini</button>
+      <button class="filter-btn" onclick="setLaporanPeriode('bulan',this)">Bulan Ini</button>
+      <button class="filter-btn active" onclick="setLaporanPeriode('7d',this)">7 Hari</button>
+      <button class="filter-btn" onclick="setLaporanPeriode('30d',this)">30 Hari</button>
+    </div>
+    <div class="chart-card" id="lpLabaHero" style="text-align:center;padding:14px 12px;margin-bottom:10px;"></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;" id="lpKpiGrid"></div>
+    <div class="table-card"><div class="table-responsive"><table><thead><tr><th>POS</th><th style="text-align:right;">NILAI</th></tr></thead><tbody id="lpTableBody"></tbody></table></div><p class="tiny muted" style="margin:6px 2px 0;">Zakat &amp; Setoran adalah alokasi keuntungan, bukan pengurang laba.</p></div>
+    <div class="chart-card" id="lpContext" style="margin-top:10px;"></div>
+    <div id="lpInsight" style="margin-top:10px;"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:10px;" onclick="copyLaporanWA()">📋 Salin Laporan WA</button>
+    <p class="tiny muted" style="margin:6px 2px 0;">Menyalin teks laporan (format WhatsApp) periode terpilih. Paste lalu kirim ke Ibu — tanpa ketik manual. Angka sesuai pembukuan GALS.</p>
+  </div>
   <div id="setoranPage" style="display:none;">
     <div class="section-title"><div class="sicon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><line x1="6" y1="9.5" x2="6" y2="9.51"/><line x1="18" y1="14.5" x2="18" y2="14.51"/></svg></div><div><h2>Riwayat Setoran</h2><p>Total: <b id="totalSetoranVal">Rp 0</b></p></div></div>
     <div class="table-card"><div class="table-responsive"><table><thead><tr><th>Tanggal</th><th>Jumlah</th><th>Catatan</th></tr></thead><tbody id="setoranBody"></tbody></table></div></div>
@@ -903,11 +920,12 @@ function filterData(){const f=document._filter;if(!f)return allData;return allDa
 
 /* ===================== NAV ===================== */
 function buildBottomNav(){
-  return [{id:'dashboardPage',icon:'home',label:'Beranda'},{id:'grafikPage',icon:'barchart',label:'Grafik'},{id:'analisisPage',icon:'activity',label:'Analisis'},{id:'rekapPage',icon:'list',label:'Rekap'},{id:'kasAdminPage',icon:'wallet',label:'Kas'},{id:'setoranPage',icon:'banknote',label:'Setoran'},{id:'stokPage',icon:'box',label:'Stok'},{id:'kasbonPage',icon:'receipt',label:'Kasbon'}].filter(i=>i.id!=='kasAdminPage'||USER_ROLE==='admin').map(i=>`<button class="nav-btn2${currentPage===i.id?' active':''}" onclick="showMainPage('${i.id}')"><span class="nav-icon">${icon(i.icon,18)}</span><span class="nav-text">${i.label}</span></button>`).join('');
+  return [{id:'dashboardPage',icon:'home',label:'Beranda'},{id:'grafikPage',icon:'barchart',label:'Grafik'},{id:'analisisPage',icon:'activity',label:'Analisis'},{id:'rekapPage',icon:'list',label:'Rekap'},{id:'laporanPage',icon:'file',label:'Laporan'},{id:'kasAdminPage',icon:'wallet',label:'Kas'},{id:'setoranPage',icon:'banknote',label:'Setoran'},{id:'stokPage',icon:'box',label:'Stok'},{id:'kasbonPage',icon:'receipt',label:'Kasbon'}].filter(i=>(i.id!=='kasAdminPage'||USER_ROLE==='admin')&&(i.id!=='laporanPage'||USER_ROLE==='admin')).map(i=>`<button class="nav-btn2${currentPage===i.id?' active':''}" onclick="showMainPage('${i.id}')"><span class="nav-icon">${icon(i.icon,18)}</span><span class="nav-text">${i.label}</span></button>`).join('');
 }
 function showMainPage(p){
   if(p==='kasAdminPage'&&USER_ROLE!=='admin')p='dashboardPage';
-  ['dashboardPage','grafikPage','rekapPage','analisisPage','setoranPage','kasAdminPage','stokPage','kasbonPage'].forEach(x=>{document.getElementById(x).style.display='none';});
+  if(p==='laporanPage'&&USER_ROLE!=='admin')p='dashboardPage';
+  ['dashboardPage','grafikPage','rekapPage','analisisPage','setoranPage','kasAdminPage','stokPage','kasbonPage','laporanPage'].forEach(x=>{document.getElementById(x).style.display='none';});
   document.getElementById(p).style.display='block';currentPage=p;
   document.getElementById('bottomNav').innerHTML=buildBottomNav();
   document.getElementById('stickySummary').classList.toggle('show',p==='dashboardPage');
@@ -915,6 +933,7 @@ function showMainPage(p){
   if(p==='grafikPage')renderGrafik();
   if(p==='rekapPage')renderTable();
   if(p==='analisisPage')renderAnalisis();
+  if(p==='laporanPage')renderLaporanLaba();
   if(p==='setoranPage')renderSetoran();
   if(p==='kasAdminPage'){renderKasAdmin();loadCadangan();renderProdukKelola();}
   if(p==='stokPage'){renderStokPage();loadStokHistory();}
@@ -1088,6 +1107,7 @@ async function loadAllData(){
   if(currentPage==='rekapPage')renderTable();
   if(currentPage==='grafikPage')renderGrafik();
   if(currentPage==='analisisPage')renderAnalisis();
+  if(currentPage==='laporanPage')renderLaporanLaba();
   if(currentPage==='setoranPage')renderSetoran();
   if(currentPage==='kasAdminPage'){renderKasAdmin();loadTarif();}
   if(currentPage==='stokPage'){renderStokPage();loadStokHistory();}
@@ -1494,6 +1514,95 @@ function pilihSaranKasbon(i){
 function kasbonSaranBlur(){
   const box=document.getElementById('kasbonSaran');
   if(box){box.style.display='none';box.innerHTML='';delete box._hits;}
+}
+
+/* ===================== LAPORAN LABA/RUGI 1 LAYAR (FASB 3) + COPY LAPORAN WA
+   - Hanya Admin, 100% read-only: HANYA membaca allData (sudah termuat saat app dibuka)
+     + memanggil aggregatePeriod() existing. Tidak fetch baru, tidak write, tidak endpoint baru.
+   - Data diambil LANGSUNG dari allData + filter periode lokal => TIDAK menyentuh
+     document._filter (filter global Rekap) => bolak-balik halaman tidak mengubah filter Rekap.
+   - "Copy Laporan WA" menyusun teks dari angka yang SAMA dengan tabel di atas (identik). */
+let laporanPeriode='7d';
+function laporanRentang(){
+  const today=getToday(),now=new Date();
+  if(laporanPeriode==='hari')return[today,today];
+  if(laporanPeriode==='minggu'){const d=new Date(now),df=(d.getDay()===0?-6:1-d.getDay());d.setDate(d.getDate()+df);return[formatDateLocal(d),today];}
+  if(laporanPeriode==='bulan')return[formatDateLocal(new Date(now.getFullYear(),now.getMonth(),1)),today];
+  const n=laporanPeriode==='30d'?29:6;
+  return[formatDateLocal(new Date(now.getTime()-n*86400000)),today];
+}
+function laporanData(){const[mulai,akhir]=laporanRentang();return allData.filter(r=>{const t=tglStr(r);return t&&t>=mulai&&t<=akhir;});}
+function laporanPeriodLabel(){return{hari:'Hari Ini',minggu:'Minggu Ini',bulan:'Bulan Ini','7d':'7 Hari Terakhir','30d':'30 Hari Terakhir'}[laporanPeriode];}
+function laporanTanggalText(){
+  const[mulai,akhir]=laporanRentang();
+  const f=s=>{const[y,mo,d]=s.split('-');return new Date(y,mo-1,d).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});};
+  if(mulai===akhir){const[y,mo,d]=mulai.split('-');return new Date(y,mo-1,d).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+  return f(mulai)+' - '+f(akhir);
+}
+function setLaporanPeriode(p,btn){
+  laporanPeriode=p;
+  document.querySelectorAll('#laporanFilters .filter-btn').forEach(b=>b.classList.toggle('active',b===btn||b.textContent.trim()==={hari:'Hari Ini',minggu:'Minggu Ini',bulan:'Bulan Ini','7d':'7 Hari','30d':'30 Hari'}[p]));
+  renderLaporanLaba();
+}
+
+function renderLaporanLaba(){
+  const hero=document.getElementById('lpLabaHero');if(!hero)return;
+  const rows=laporanData(),a=aggregatePeriod(rows);
+  const hariAktif=new Set(rows.map(tglStr)).size;
+  const margin=a.omzet>0?(a.labaBersih/a.omzet*100):0;
+  const untung=a.labaBersih>=0;
+  hero.innerHTML=`<b class="hero-badge" style="display:inline-flex;">${icon('trendup',12)} LAPORAN ${laporanPeriodLabel().toUpperCase()}</b>
+    <div style="font-size:26px;font-weight:800;margin:6px 0 2px;color:${a.count?(untung?'var(--success)':'var(--danger)'):'var(--gray)'};">${rupiah(a.labaBersih)}</div>
+    ${a.count?`<span class="pill ${untung?'pill-up':'pill-down'}" style="display:inline-block;">${untung?'▲ Untung':'▼ Rugi'} · Margin ${margin.toFixed(1)}%</span>`:'<span class="pill" style="display:inline-block;">Belum ada transaksi</span>'}
+    <p class="tiny muted" style="margin:6px 0 0;">${a.count?a.count+' transaksi · '+hariAktif+' hari aktif · rata-rata '+rupiah(hariAktif?a.labaBersih/hariAktif:0)+'/hari':'Durung ana transaksi kanggo periode iki'}</p>`;
+  const kpi=document.getElementById('lpKpiGrid');
+  if(kpi)kpi.innerHTML=[['wallet','Omzet',a.omzet,''],['cart','Modal (Kulakan)',a.realKulakan,'Jatah '+rupiah(a.jatahKulakan)],['wrench','Operasional',a.realOps+a.realJajan,'Jatah '+rupiah(a.jatahOps+a.jatahJajan)]]
+  .map(([ic,l,v,sub])=>`<div class="chart-card" style="padding:10px;text-align:center;">
+      <b style="font-size:10px;color:var(--gray);display:flex;align-items:center;justify-content:center;gap:4px;">${icon(ic,11)} ${l}</b>
+      <div style="font-weight:800;font-size:15px;margin:4px 0;">${rupiah(v)}</div>
+      ${sub?`<small style="font-size:9px;color:var(--gray);">${sub}</small>`:''}
+    </div>`).join('');
+  const tb=document.getElementById('lpTableBody');
+  if(tb)tb.innerHTML=[['Total Omzet',a.omzet,0],['− Kulakan (real)',a.realKulakan,1],['− Operasional (real)',a.realOps+a.realJajan,1],['− Pengeluaran Lain',a.pengeluaranLain,1],['− Shodaqoh',a.shodaqoh,1],['= Laba Bersih',a.labaBersih,2]]
+  .map(([l,v,t])=>`<tr${t===2?' style="font-weight:800;"':''}><td style="padding:6px 0;font-size:11px;">${l}</td><td style="padding:6px 0;text-align:right;font-weight:800;font-size:11px;color:${t===2?(v>=0?'var(--success)':'var(--danger)'):'inherit'};">${rupiah(v)}</td></tr>`).join('');
+  const ctx=document.getElementById('lpContext');
+  if(ctx)ctx.innerHTML=`<b style="font-size:11px;color:var(--gray);">${icon('wallet',12)} ALOKASI KEUNTUNGAN PERIODE INI</b>
+    <div style="margin-top:8px;"><div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 0;"><span>Setoran (mlebu Dana Ibu)</span><b>${rupiah(a.jatahSetoran)}</b></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-top:1px solid var(--glass-border);"><span>Zakat (2,5%)</span><b>${rupiah(a.jatahZakat)}</b></div></div>`;
+  const perDay={};rows.forEach(r=>{const t=tglStr(r);perDay[t]=(perDay[t]||0)+Number(r[COL.labaBersih]||0);});
+  const ents=Object.entries(perDay);
+  const best=ents.length?ents.reduce((m,e)=>e[1]>m[1]?e:m):null;
+  const rugi=ents.filter(([,v])=>v<0);
+  const fTgl=s=>{const[y,mo,d]=s.split('-');return new Date(y,mo-1,d).toLocaleDateString('id-ID',{day:'numeric',month:'short'});};
+  const ins=document.getElementById('lpInsight');
+  if(ins)ins.innerHTML=`<div class="chart-card" style="padding:10px;">
+      <b style="font-size:11px;color:var(--gray);">${icon('target',12)} INSIGHT PERIODE</b>
+      <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;">
+        ${best?`<span class="pill pill-up" style="display:inline-block;">▲ Hari terbaik: ${fTgl(best[0])} · ${rupiah(best[1])}</span>`:''}
+        ${rugi.length?`<span class="pill pill-down" style="display:inline-block;">▼ ${rugi.length} hari rugi · ${rupiah(rugi.reduce((s,[,v])=>s+v,0))}</span>`:(rows.length?'<span class="pill pill-up" style="display:inline-block;">✓ Tidak ada hari rugi</span>':'')}
+        <span class="pill" style="display:inline-block;">Rata omzet ${rupiah(hariAktif?a.omzet/hariAktif:0)}/hari</span>
+      </div></div>`;
+}
+
+/* ---------- COPY LAPORAN WA (susun teks dari angka yang SAMA dengan render di atas) ---------- */
+function laporanWAText(){
+  const rows=laporanData(),a=aggregatePeriod(rows);
+  const margin=a.omzet>0?(a.labaBersih/a.omzet*100):0;
+  const f=n=>Math.round(Number(n||0)).toLocaleString('id-ID');
+  const gas=rows.reduce((s,r)=>s+(Number(r[COL.gas22]||0)+Number(r[COL.gas23]||0)+Number(r[COL.gasPink]||0)),0);
+  const gal=rows.reduce((s,r)=>s+(Number(r[COL.galon3k]||0)+Number(r[COL.galon4k]||0)+Number(r[COL.galon5k]||0)),0);
+  const posLines=POS.map(p=>{const j=a.posAgg[p.key].jatah,r2=a.posAgg[p.key].real,s=j-r2;
+    return `• ${p.label}: ${f(j)} / ${f(r2)} / ${s>=0?'+':'−'}${f(Math.abs(s))}${s<0?'  ⚠️':''}`;}).join('\n');
+  return `*GALS — LAPORAN ${laporanPeriodLabel().toUpperCase()}*\n${laporanTanggalText()}\n\n*📊 RINGKASAN*\n💰 Omzet: Rp ${f(a.omzet)}\n   Gas: ${gas} tabung • Galon: ${gal}\n⚖️ *Laba Bersih: Rp ${f(a.labaBersih)}* (${margin.toFixed(0)}% dari omzet)\n\n*💸 MODAL & OPERASIONAL*\n🛒 Kulakan (real): Rp ${f(a.realKulakan)} — Jatah: Rp ${f(a.jatahKulakan)}\n⚙️ Operasional (real): Rp ${f(a.realOps+a.realJajan)} — Jatah: Rp ${f(a.jatahOps+a.jatahJajan)}\n\n*📋 RINCIAN OPS (Jatah / Real / Sisa)*\n${posLines}\n\n*🕌 ALOKASI KEUNTUNGAN*\n• Setoran: Rp ${f(a.jatahSetoran)}\n• Zakat (2,5%): Rp ${f(a.jatahZakat)}\n• Shodaqoh: Rp ${f(a.shodaqoh)}\n\n*📌 LIYAN*\n➕ Pemasukan Lain: Rp ${f(a.pemasukanLain)}${a.modalPemasukanLain?` (modal Rp ${f(a.modalPemasukanLain)})`:''}\n➖ Pengeluaran Lain: Rp ${f(a.pengeluaranLain)}\n\n_dikirim dari GALS — angka sesuai pembukuan, bukan ketik manual_`;
+}
+function copyLaporanWA(){
+  const txt=laporanWAText();
+  const done=()=>toast('✅ Laporan tersalin. Buka WA, paste, kirim ke Ibu.');
+  const fallback=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(ta);ta.select();
+    try{if(document.execCommand('copy'))done();else toast('❌ Gagal menyalin otomatis');}catch(e){toast('❌ Gagal menyalin otomatis');}
+    document.body.removeChild(ta);};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(fallback);
+  else fallback();
 }
 
 /* ===================== TARIF (disinkron saka backend saben app mbukak, kanggo SEMUA role —
