@@ -1588,18 +1588,14 @@ function renderLaporanLaba(){
 function laporanWAText(){
   const rows=laporanData(),a=aggregatePeriod(rows);
   const f=n=>Math.round(Number(n||0)).toLocaleString('id-ID');
-  const jualan=a.omzet-a.pemasukanLain; // omzet jualan murni; pemasukan lain dipisah biar tidak dobel hitung
-  const opsReal=a.realOps+a.realJajan;
-  const keluarTotal=a.realKulakan+opsReal+a.pengeluaranLain+a.shodaqoh; // harus = omzet - labaBersih, biar Ibu mudah mengecek
-  const over=[];POS.forEach(p=>{const s=a.posAgg[p.key];if(s.sisa<0)over.push([p.label,s.jatah,s.real,-s.sisa]);});
-  if(a.realKulakan>a.jatahKulakan)over.push(['Beli gas/galon',a.jatahKulakan,a.realKulakan,a.realKulakan-a.jatahKulakan]);
-  const catatan=[];
-  if(!a.count)catatan.push('Belum ada transaksi di periode ini.');
-  over.forEach(o=>catatan.push(`⚠️ ${o[0]}: keluar Rp ${f(o[2])} dari rencana Rp ${f(o[1])} (minus Rp ${f(o[3])})`));
-  if(a.count&&!over.length)catatan.push('✓ Semua pengeluaran masih dalam rencana, tidak ada yang minus.');
-  const rincian=POS.map(p=>{const s=a.posAgg[p.key];
-    return `- ${p.label}: ${f(s.jatah)} / ${f(s.real)}${s.sisa<0?` (⚠️ minus ${f(-s.sisa)})`:''}`;}).join('\n');
-  return `*LAPORAN TOKO GALS*\n${laporanTanggalText()}\n\n*1. UANG MASUK*\n- Omzet jualan: Rp ${f(jualan)}\n- Pemasukan Lain: Rp ${f(a.pemasukanLain)}\n- Total Uang Masuk: Rp ${f(a.omzet)}\n\n*2. UANG KELUAR*\n- Beli Gas/Galon (Kulakan): Rp ${f(a.realKulakan)}\n- Biaya Operasional: Rp ${f(opsReal)} (rincian di bawah)\n- Pengeluaran Lain: Rp ${f(a.pengeluaranLain)}\n- Shodaqoh: Rp ${f(a.shodaqoh)}\n- Total Uang Keluar: Rp ${f(keluarTotal)}\n\n*3. SISA UANG (Laba)*\n- Laba Bersih: Rp ${f(a.labaBersih)}\n- Disisihkan untuk Setoran Ibu: Rp ${f(a.jatahSetoran)}\n- Zakat: Rp ${f(a.jatahZakat)}\n\n*4. CATATAN PENTING*\n${catatan.join('\n')}\n\n*RINCIAN OPERASIONAL (Seharusnya / Keluarnya)*\n${rincian}\n\n_dikirim otomatis dari aplikasi GALS. Angka sudah sesuai pembukuan._`;
+  const sisaFmt=s=>s>=0?f(s):'-'+f(-s)+' ⚠️';
+  // persis 12 baris tabel Kas Admin (renderKasAdmin): 9 pos operasional + Kulakan/Zakat/Setoran
+  const lines=POS.map(p=>{const s=a.posAgg[p.key];
+    return `• ${s.label}: Rp ${f(s.jatah)} / Rp ${f(s.real)} / Rp ${sisaFmt(s.sisa)}`;});
+  [['Kulakan',a.jatahKulakan,a.realKulakan],['Zakat',a.jatahZakat,a.realZakat],['Setoran',a.jatahSetoran,a.realSetoran]]
+    .forEach(e=>lines.push(`• ${e[0]}: Rp ${f(e[1])} / Rp ${f(e[2])} / Rp ${sisaFmt(e[1]-e[2])}`));
+  const kosong=a.count?'':'\nBelum ada transaksi di periode ini.';
+  return `*LAPORAN TOKO GALS*\n${laporanTanggalText()}${kosong}\n\nSeharusnya / Keluarnya / Sisa uang\n${lines.join('\n')}\n\n_dikirim otomatis dari aplikasi GALS. Angka sudah sesuai pembukuan._`;
 }
 function copyLaporanWA(){
   const txt=laporanWAText();
